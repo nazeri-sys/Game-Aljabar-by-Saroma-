@@ -1,0 +1,1398 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan Alja - Game Edukasi Aljabar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (kartun/ramah anak) & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(180deg, #56ccf2 0%, #8be0f7 55%, #c5f0fc 100%);
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Tema Papan Kayu sesuai referensi gambar */
+        .wood-panel {
+            background: linear-gradient(180deg, #c88d48 0%, #b07332 100%);
+            border: 6px solid #6d4117;
+            border-radius: 22px;
+            box-shadow: 0 10px 0 #4d2c0d, inset 0 4px 0 rgba(255,255,255,0.35), 0 18px 30px rgba(0,0,0,0.35);
+            position: relative;
+        }
+        .wood-panel-inner {
+            background: #e3b26f;
+            border: 4px solid #8a5620;
+            border-radius: 14px;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
+            color: #3f2409;
+        }
+        .wood-title {
+            background: linear-gradient(180deg, #d89b48 0%, #a86c28 100%);
+            border: 5px solid #5c3612;
+            border-radius: 14px;
+            box-shadow: 0 6px 0 #3f2309, inset 0 3px 0 rgba(255,255,255,0.4);
+            color: #fff6c2;
+            text-shadow: 2px 2px 0 #4d2c0d;
+        }
+        .game-btn {
+            background: linear-gradient(180deg, #ffda63 0%, #e5a933 100%);
+            border: 4px solid #6d4117;
+            border-radius: 14px;
+            box-shadow: 0 5px 0 #4d2c0d, inset 0 3px 0 rgba(255,255,255,0.6);
+            color: #4d2c0d;
+            font-weight: 700;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+        }
+        .game-btn:hover {
+            filter: brightness(1.06);
+        }
+        .game-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #4d2c0d;
+        }
+        .game-btn-green {
+            background: linear-gradient(180deg, #8ee04f 0%, #52b32b 100%);
+            border: 4px solid #2a6313;
+            box-shadow: 0 5px 0 #1e470d, inset 0 3px 0 rgba(255,255,255,0.5);
+            color: #fff;
+            text-shadow: 1px 1px 0 #1e470d;
+        }
+        .game-btn-red {
+            background: linear-gradient(180deg, #ff7a6b 0%, #d94130 100%);
+            border: 4px solid #751b11;
+            box-shadow: 0 5px 0 #52120b, inset 0 3px 0 rgba(255,255,255,0.45);
+            color: #fff;
+            text-shadow: 1px 1px 0 #52120b;
+        }
+        .game-btn-blue {
+            background: linear-gradient(180deg, #5cc2ff 0%, #2388d9 100%);
+            border: 4px solid #134a78;
+            box-shadow: 0 5px 0 #0c3152, inset 0 3px 0 rgba(255,255,255,0.45);
+            color: #fff;
+            text-shadow: 1px 1px 0 #0c3152;
+        }
+
+        /* Tab samping untuk halaman Materi & Pendahuluan */
+        .side-tab {
+            background: linear-gradient(180deg, #c28038 0%, #995f22 100%);
+            border: 3px solid #5c3612;
+            border-radius: 10px;
+            color: #fff5d6;
+            text-shadow: 1px 1px 0 #3f2309;
+            font-weight: 700;
+            box-shadow: 0 3px 0 #3f2309;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .side-tab.active {
+            background: linear-gradient(180deg, #ffda63 0%, #e5a933 100%);
+            color: #4d2c0d;
+            text-shadow: none;
+            transform: translateX(4px);
+        }
+
+        /* Judul utama kartun */
+        .logo-text-top {
+            color: #ff9c2a;
+            -webkit-text-stroke: 3px #6b3300;
+            text-shadow: 0 6px 0 #4d2200, 0 10px 18px rgba(0,0,0,0.25);
+        }
+        .logo-text-bottom {
+            color: #ff7e1f;
+            -webkit-text-stroke: 4px #5c2a00;
+            text-shadow: 0 8px 0 #3f1b00, 0 12px 22px rgba(0,0,0,0.3);
+        }
+
+        /* Tombol Kontrol Game Sentuh */
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.25);
+            border: 3px solid rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            width: 60px;
+            height: 60px;
+            transition: transform 0.08s, background 0.08s;
+        }
+        .ctrl-btn:active, .ctrl-btn.pressed {
+            transform: scale(0.92);
+            background: rgba(255, 218, 99, 0.65);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Custom Scrollbar untuk papan materi */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(92, 54, 18, 0.15);
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #8a5620;
+            border-radius: 8px;
+        }
+        .hidden-screen {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="relative overflow-hidden">
+
+    <!-- ==================== LATAR BELAKANG PEMANDANGAN (SVG) ==================== -->
+    <div id="scenic-bg" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Awan -->
+        <svg class="w-full h-full" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#ffffff" opacity="0.85">
+                <ellipse cx="180" cy="120" rx="70" ry="30"/>
+                <ellipse cx="220" cy="105" rx="50" ry="28"/>
+                <ellipse cx="145" cy="112" rx="40" ry="22"/>
+                <ellipse cx="820" cy="150" rx="85" ry="32"/>
+                <ellipse cx="870" cy="130" rx="55" ry="30"/>
+                <ellipse cx="775" cy="138" rx="42" ry="24"/>
+                <ellipse cx="1080" cy="95" rx="60" ry="25"/>
+            </g>
+            <!-- Pegunungan jauh -->
+            <path d="M-50 700 L180 340 L390 560 L640 280 L920 530 L1120 330 L1300 700 Z" fill="#89a8c4" opacity="0.7"/>
+            <path d="M180 340 L235 405 L180 415 L125 415 Z" fill="#e8f3fa" opacity="0.75"/>
+            <path d="M640 280 L710 365 L640 375 L575 360 Z" fill="#e8f3fa" opacity="0.75"/>
+            <path d="M1120 330 L1170 390 L1115 398 L1070 390 Z" fill="#e8f3fa" opacity="0.75"/>
+            <!-- Bukit hijau -->
+            <path d="M-50 700 Q200 470 500 580 T1250 520 L1250 700 Z" fill="#5fb848"/>
+            <path d="M-50 700 Q350 540 700 610 T1250 580 L1250 700 Z" fill="#4aa036"/>
+            <!-- Tanah -->
+            <rect x="0" y="640" width="1200" height="60" fill="#8a5a32"/>
+            <rect x="0" y="630" width="1200" height="18" fill="#63c73c"/>
+            <!-- Tenda kemah kiri & kanan (sesuai nuansa petualangan di foto) -->
+            <g transform="translate(80, 520)">
+                <polygon points="0,115 70,15 140,115" fill="#e69d3c" stroke="#6b3e12" stroke-width="5"/>
+                <polygon points="70,15 110,115 30,115" fill="#b37020"/>
+                <polygon points="55,115 70,65 85,115" fill="#3f2409"/>
+            </g>
+            <g transform="translate(970, 535)">
+                <polygon points="0,100 65,10 130,100" fill="#e69d3c" stroke="#6b3e12" stroke-width="5"/>
+                <polygon points="65,10 100,100 30,100" fill="#b37020"/>
+                <polygon points="50,100 65,55 80,100" fill="#3f2409"/>
+            </g>
+            <!-- Pohon cemara -->
+            <g transform="translate(270, 490)">
+                <rect x="18" y="95" width="14" height="45" fill="#6b4226"/>
+                <polygon points="25,0 0,60 50,60" fill="#2d7a2d"/>
+                <polygon points="25,30 -5,95 55,95" fill="#3b9435"/>
+            </g>
+            <g transform="translate(880, 480)">
+                <rect x="18" y="100" width="14" height="50" fill="#6b4226"/>
+                <polygon points="25,0 0,65 50,65" fill="#2d7a2d"/>
+                <polygon points="25,35 -5,105 55,105" fill="#3b9435"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- ==================== 1. HALAMAN MENU UTAMA ==================== -->
+    <div id="screen-menu" class="fixed inset-0 z-10 flex flex-col items-center justify-center p-4">
+        <!-- Tombol Audio pojok kanan atas -->
+        <button id="btn-sound-toggle" class="fixed top-4 right-4 game-btn px-3 py-2 text-lg flex items-center gap-1" title="Suara">
+            <span id="sound-icon">🔊</span>
+        </button>
+
+        <div class="text-center mb-6 sm:mb-8 animate-bounce" style="animation-duration: 3s;">
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold tracking-wider logo-text-top leading-none">
+                PETUALANGAN
+            </h1>
+            <h2 class="text-5xl sm:text-7xl md:text-8xl font-bold tracking-wider logo-text-bottom leading-none mt-1">
+                ALJA
+            </h2>
+            <p class="mt-2 inline-block bg-amber-900/70 text-amber-100 px-4 py-1 rounded-full text-sm sm:text-base font-semibold border-2 border-amber-300">
+                10 Level Petualangan Aljabar Interaktif
+            </p>
+        </div>
+
+        <!-- Karakter SVG Mascot -->
+        <div class="mb-5">
+            <svg width="96" height="96" viewBox="0 0 100 100">
+                <!-- Rambut / Topi -->
+                <circle cx="50" cy="36" r="24" fill="#3b2314"/>
+                <!-- Wajah -->
+                <circle cx="50" cy="40" r="18" fill="#ffd1a4"/>
+                <!-- Mata -->
+                <circle cx="44" cy="39" r="3.2" fill="#2b1b12"/>
+                <circle cx="56" cy="39" r="3.2" fill="#2b1b12"/>
+                <circle cx="45" cy="38" r="1" fill="#fff"/>
+                <circle cx="57" cy="38" r="1" fill="#fff"/>
+                <!-- Senyum -->
+                <path d="M44 47 Q50 53 56 47" stroke="#2b1b12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <!-- Badan / Baju Petualang -->
+                <rect x="36" y="58" width="28" height="26" rx="8" fill="#2a9df4" stroke="#184e77" stroke-width="2.5"/>
+                <!-- Tas -->
+                <rect x="28" y="60" width="9" height="18" rx="4" fill="#e67e22" stroke="#6e3509" stroke-width="2"/>
+                <!-- Kaki -->
+                <rect x="39" y="83" width="9" height="12" rx="4" fill="#4a3121"/>
+                <rect x="52" y="83" width="9" height="12" rx="4" fill="#4a3121"/>
+            </svg>
+        </div>
+
+        <!-- Tombol Menu Utama -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <button onclick="showScreen('screen-materi-hub')" class="game-btn px-7 py-3.5 text-xl sm:text-2xl min-w-[145px]">
+                📚 MATERI
+            </button>
+            <button onclick="showScreen('screen-level-select')" class="game-btn game-btn-green px-9 py-4 text-2xl sm:text-3xl min-w-[165px]">
+                ▶ PLAY
+            </button>
+            <button onclick="showScreen('screen-pendahuluan')" class="game-btn game-btn-blue px-7 py-3.5 text-xl sm:text-2xl min-w-[155px]">
+                🧭 PETUNJUK
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 2. HALAMAN HUB MATERI & PENDAHULUAN ==================== -->
+    <div id="screen-materi-hub" class="fixed inset-0 z-10 hidden-screen flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-2xl p-6 sm:p-8 text-center">
+            <div class="wood-title inline-block px-6 py-2 text-xl sm:text-2xl font-bold -mt-12 mb-6">
+                PENDAHULUAN & MATERI
+            </div>
+            <div class="wood-panel-inner p-6 sm:p-8 flex flex-col items-center gap-5">
+                <p class="text-base sm:text-lg font-bold text-amber-950">
+                    Pelajari konsep dan rumus Aljabar sebelum memulai petualangan!
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 w-full">
+                    <button onclick="showScreen('screen-pendahuluan')" class="game-btn px-6 py-3 text-lg sm:text-xl flex-1 min-w-[170px]">
+                        📋 PENDAHULUAN
+                    </button>
+                    <button onclick="showScreen('screen-materi')" class="game-btn game-btn-green px-6 py-3 text-lg sm:text-xl flex-1 min-w-[170px]">
+                        📖 MATERI LENGKAP
+                    </button>
+                </div>
+                <button onclick="showScreen('screen-menu')" class="game-btn game-btn-red px-8 py-2.5 text-lg mt-2">
+                    ⬅ KEMBALI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. HALAMAN PENDAHULUAN ==================== -->
+    <div id="screen-pendahuluan" class="fixed inset-0 z-10 hidden-screen flex items-center justify-center p-3 sm:p-5">
+        <div class="wood-panel w-full max-w-4xl h-[88vh] max-h-[600px] p-4 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div class="wood-title px-5 py-1.5 text-lg sm:text-xl font-bold" id="pendahuluan-header">
+                    CAPAIAN PEMBELAJARAN
+                </div>
+                <button onclick="showScreen('screen-menu')" class="game-btn game-btn-red px-4 py-1 text-base">✕</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 flex-1 min-h-0">
+                <!-- Navigasi Tab Samping -->
+                <div class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-visible sm:w-48 shrink-0 pb-1">
+                    <button class="side-tab active px-3 py-2 text-sm text-left" onclick="setPendahuluanTab('cp', this)">Capaian Pembelajaran</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setPendahuluanTab('tp', this)">Tujuan Pembelajaran</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setPendahuluanTab('atp', this)">Alur Tujuan (ATP)</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setPendahuluanTab('peta', this)">Peta Konsep</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setPendahuluanTab('petunjuk', this)">Petunjuk Main</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setPendahuluanTab('tujuan', this)">Profil Pelajar</button>
+                </div>
+                <!-- Isi Papan -->
+                <div class="wood-panel-inner flex-1 p-4 sm:p-5 overflow-y-auto custom-scroll text-left" id="pendahuluan-content">
+                    <!-- Diisi lewat JS -->
+                </div>
+            </div>
+            <div class="flex justify-center mt-3">
+                <button onclick="showScreen('screen-materi-hub')" class="game-btn game-btn-green px-8 py-2 text-lg">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. HALAMAN MATERI ALJABAR LENGKAP ==================== -->
+    <div id="screen-materi" class="fixed inset-0 z-10 hidden-screen flex items-center justify-center p-3 sm:p-5">
+        <div class="wood-panel w-full max-w-4xl h-[90vh] max-h-[640px] p-4 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div class="wood-title px-5 py-1.5 text-lg sm:text-xl font-bold" id="materi-header">
+                    UNSUR-UNSUR ALJABAR
+                </div>
+                <button onclick="showScreen('screen-menu')" class="game-btn game-btn-red px-4 py-1 text-base">✕</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 flex-1 min-h-0">
+                <!-- Navigasi Tab Materi -->
+                <div class="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-visible sm:w-52 shrink-0 pb-1">
+                    <button class="side-tab active px-3 py-2 text-sm text-left" onclick="setMateriTab('unsur', this)">1. Unsur Aljabar</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setMateriTab('tambahkurang', this)">2. Penjumlahan & Pengurangan</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setMateriTab('perkalian', this)">3. Perkalian Aljabar</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setMateriTab('pembagian', this)">4. Pembagian Aljabar</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setMateriTab('pangkat', this)">5. Perpangkatan</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setMateriTab('faktor', this)">6. Pemfaktoran</button>
+                    <button class="side-tab px-3 py-2 text-sm text-left" onclick="setMateriTab('pecahan', this)">7. Pecahan & SPLSV</button>
+                </div>
+                <!-- Isi Materi -->
+                <div class="wood-panel-inner flex-1 p-4 sm:p-5 overflow-y-auto custom-scroll text-left" id="materi-content">
+                    <!-- Diisi lewat JS -->
+                </div>
+            </div>
+            <div class="flex justify-center gap-3 mt-3">
+                <button onclick="showScreen('screen-materi-hub')" class="game-btn px-6 py-2 text-base sm:text-lg">
+                    ⬅ KEMBALI
+                </button>
+                <button onclick="showScreen('screen-level-select')" class="game-btn game-btn-green px-6 py-2 text-base sm:text-lg">
+                    MULAI MAIN ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. PILIH LEVEL (1 - 10) ==================== -->
+    <div id="screen-level-select" class="fixed inset-0 z-10 hidden-screen flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-3xl p-5 sm:p-7 text-center">
+            <div class="wood-title inline-block px-6 py-2 text-xl sm:text-2xl font-bold -mt-12 mb-4">
+                PILIH LEVEL PETUALANGAN
+            </div>
+            <div id="level-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 my-4">
+                <!-- Tombol level 1-10 dibuat via JS -->
+            </div>
+            <div class="flex justify-center gap-4 mt-4">
+                <button onclick="showScreen('screen-menu')" class="game-btn game-btn-red px-7 py-2 text-lg">
+                    ⬅ MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. HALAMAN GAME (CANVAS 2D) ==================== -->
+    <div id="screen-game" class="fixed inset-0 z-20 hidden-screen flex flex-col">
+        <!-- HUD Atas -->
+        <div class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 pointer-events-none">
+            <div class="flex items-center gap-2 sm:gap-3 bg-amber-950/75 border-2 border-amber-300 rounded-full px-3 py-1 text-white text-sm sm:text-base font-bold">
+                <span id="hud-hearts">❤️❤️❤️</span>
+                <span class="text-amber-300">|</span>
+                <span id="hud-level">LVL 1</span>
+                <span class="text-amber-300">|</span>
+                <span id="hud-score">⭐ 0</span>
+            </div>
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button onclick="togglePauseMenu()" class="game-btn px-3 py-1 text-sm sm:text-base">⏸</button>
+                <button onclick="quitToLevels()" class="game-btn game-btn-red px-3 py-1 text-sm sm:text-base">✕</button>
+            </div>
+        </div>
+
+        <!-- Petunjuk singkat di tengah atas -->
+        <div id="game-tip" class="fixed top-12 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-black/45 text-white text-xs sm:text-sm px-4 py-1 rounded-full font-semibold whitespace-nowrap">
+            Sentuh Pos Bendera Merah untuk Kuis Level!
+        </div>
+
+        <!-- Canvas Permainan -->
+        <canvas id="gameCanvas" class="flex-1 w-full h-full"></canvas>
+
+        <!-- Tombol Kontrol Layar Sentuh (sesuai gambar referensi) -->
+        <div class="fixed bottom-4 left-4 z-30 flex gap-3">
+            <button id="btn-left" class="ctrl-btn" aria-label="Kiri">⬅</button>
+            <button id="btn-right" class="ctrl-btn" aria-label="Kanan">➡</button>
+        </div>
+        <div class="fixed bottom-4 right-4 z-30">
+            <button id="btn-jump" class="ctrl-btn" style="width:70px;height:70px;" aria-label="Lompat">⬆</button>
+        </div>
+    </div>
+
+    <!-- ==================== 7. MODAL KUIS INTERAKTIF ==================== -->
+    <div id="modal-quiz" class="fixed inset-0 z-40 hidden-screen flex items-center justify-center p-3 sm:p-5 bg-black/55 backdrop-blur-sm">
+        <div class="wood-panel w-full max-w-2xl p-5 sm:p-7">
+            <div class="flex items-center justify-between mb-3">
+                <div class="wood-title px-4 py-1 text-base sm:text-lg font-bold" id="quiz-level-badge">
+                    KUIS LEVEL 1
+                </div>
+                <span id="quiz-progress" class="bg-amber-950 text-amber-200 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+                    Soal 1 / 2
+                </span>
+            </div>
+            <div class="wood-panel-inner p-4 sm:p-6">
+                <p id="quiz-question" class="text-lg sm:text-2xl font-bold text-amber-950 text-center mb-5 leading-snug">
+                    Pertanyaan akan muncul di sini...
+                </p>
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Pilihan jawaban A, B, C, D -->
+                </div>
+                <div id="quiz-feedback" class="hidden mt-4 p-3 rounded-xl text-center font-bold text-sm sm:text-base"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 8. MODAL PESAN (MENANG / KALAH / PAUSE) ==================== -->
+    <div id="modal-message" class="fixed inset-0 z-50 hidden-screen flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="wood-panel w-full max-w-md p-6 text-center">
+            <div class="wood-title inline-block px-6 py-2 text-xl sm:text-2xl font-bold -mt-12 mb-4" id="msg-title">
+                HEBAT!
+            </div>
+            <div class="wood-panel-inner p-5 mb-5">
+                <div id="msg-icon" class="text-5xl mb-2">🏆</div>
+                <p id="msg-body" class="text-base sm:text-lg font-bold text-amber-950"></p>
+            </div>
+            <div id="msg-actions" class="flex flex-wrap justify-center gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== DATA PENDAHULUAN (KURIKULUM MERDEKA) ==================== */
+        const pendahuluanData = {
+            cp: {
+                title: "CAPAIAN PEMBELAJARAN (CP)",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <div class="bg-amber-100/80 p-3 rounded-xl border-2 border-amber-700/40">
+                            <p class="font-bold text-amber-900">Fase D — Elemen Aljabar</p>
+                            <p>Peserta didik dapat mengenali, memprediksi, dan menggeneralisasi pola dalam bentuk susunan benda dan bilangan. Mereka dapat menyatakan suatu situasi ke dalam bentuk aljabar.</p>
+                        </div>
+                        <div class="bg-amber-100/80 p-3 rounded-xl border-2 border-amber-700/40">
+                            <p class="font-bold text-amber-900">Operasi Bentuk Aljabar</p>
+                            <p>Mereka dapat menggunakan sifat-sifat operasi (komutatif, asosiatif, dan distributif) untuk menghasilkan bentuk aljabar yang ekuivalen serta menyelesaikan persamaan linear satu variabel (SPLSV).</p>
+                        </div>
+                    </div>`
+            },
+            tp: {
+                title: "TUJUAN PEMBELAJARAN (TP)",
+                html: `
+                    <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base font-semibold">
+                        <li>Peserta didik mampu mengidentifikasi variabel, koefisien, konstanta, dan suku pada bentuk aljabar.</li>
+                        <li>Peserta didik mampu mengelompokkan suku sejenis dan tidak sejenis.</li>
+                        <li>Peserta didik mampu melakukan operasi penjumlahan, pengurangan, perkalian, pembagian, dan perpangkatan aljabar.</li>
+                        <li>Peserta didik mampu menyelesaikan masalah kontekstual menggunakan pemfaktoran, pecahan aljabar, dan SPLSV.</li>
+                    </ul>`
+            },
+            atp: {
+                title: "ALUR TUJUAN PEMBELAJARAN (ATP)",
+                html: `
+                    <ol class="list-decimal pl-5 space-y-2 text-sm sm:text-base font-semibold">
+                        <li><b>Level 1–2:</b> Mengenal unsur-unsur bentuk aljabar dan suku sejenis.</li>
+                        <li><b>Level 3–4:</b> Menyelesaikan operasi penjumlahan dan pengurangan bentuk aljabar.</li>
+                        <li><b>Level 5–7:</b> Menerapkan sifat distributif pada perkalian, pembagian, dan perpangkatan aljabar.</li>
+                        <li><b>Level 8–10:</b> Melakukan pemfaktoran, operasi pecahan aljabar, SPLSV, dan soal cerita.</li>
+                    </ol>`
+            },
+            ki: {
+                title: "KOMPETENSI INTI",
+                html: `
+                    <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base font-semibold">
+                        <li>Menghargai dan menghayati ajaran agama yang dianutnya.</li>
+                        <li>Menunjukkan perilaku jujur, disiplin, tanggung jawab, peduli, dan percaya diri dalam berinteraksi.</li>
+                        <li>Memahami pengetahuan faktual, konseptual, dan prosedural tentang bentuk aljabar.</li>
+                        <li>Mencoba, mengolah, dan menyaji dalam ranah konkret dan abstrak untuk memecahkan soal cerita aljabar.</li>
+                    </ul>`
+            },
+            indikator: {
+                title: "INDIKATOR PENCAPAIAN",
+                html: `
+                    <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base font-semibold">
+                        <li>Mengidentifikasi variabel, koefisien, konstanta, dan suku pada bentuk aljabar.</li>
+                        <li>Menentukan suku sejenis dan tidak sejenis.</li>
+                        <li>Menyelesaikan operasi penjumlahan, pengurangan, perkalian, pembagian, dan perpangkatan aljabar.</li>
+                        <li>Menyelesaikan soal pemfaktoran dan persamaan linear satu variabel (SPLSV).</li>
+                    </ul>`
+            },
+            peta: {
+                title: "PETA KONSEP",
+                html: `
+                    <div class="flex flex-col items-center gap-2 text-center font-bold text-sm sm:text-base">
+                        <div class="bg-amber-800 text-amber-100 px-6 py-2 rounded-xl border-2 border-amber-950">BENTUK ALJABAR</div>
+                        <div>⬇</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                            <div class="bg-green-200 border-2 border-green-700 p-3 rounded-xl">
+                                <div class="text-green-900">Unsur Aljabar</div>
+                                <div class="text-xs font-semibold mt-1">Variabel • Koefisien • Konstanta • Suku</div>
+                            </div>
+                            <div class="bg-blue-200 border-2 border-blue-700 p-3 rounded-xl">
+                                <div class="text-blue-900">Operasi Aljabar</div>
+                                <div class="text-xs font-semibold mt-1">Tambah • Kurang • Kali • Bagi • Pangkat</div>
+                            </div>
+                        </div>
+                        <div>⬇</div>
+                        <div class="bg-yellow-200 border-2 border-yellow-700 p-3 rounded-xl w-full">
+                            Aplikasi: Pemfaktoran, Pecahan Aljabar, & Soal Cerita
+                        </div>
+                    </div>`
+            },
+            petunjuk: {
+                title: "PETUNJUK PERMAINAN",
+                html: `
+                    <ul class="space-y-2.5 text-sm sm:text-base font-semibold">
+                        <li>⬅ ➡ <b>Gerak Kiri / Kanan:</b> Gunakan tombol panah keyboard atau tombol layar.</li>
+                        <li>⬆ <b>Lompat:</b> Tekan <b>Spasi / Panah Atas</b> atau tombol lompat di kanan bawah.</li>
+                        <li>⭐ <b>Kumpulkan Bintang:</b> Setiap bintang menambah skormu (+10).</li>
+                        <li>🚩 <b>Pos Kuis (Bendera):</b> Dekati bendera merah di akhir rintangan untuk membuka soal aljabar.</li>
+                        <li>❤️ <b>Nyawa:</b> Kamu punya 3 nyawa. Jawaban salah atau jatuh ke jurang akan mengurangi 1 nyawa!</li>
+                        <li>🏆 <b>10 Level:</b> Selesaikan seluruh 10 level untuk menjadi Master Aljabar!</li>
+                    </ul>`
+            },
+            tujuan: {
+                title: "PROFIL PELAJAR PANCASILA",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base font-semibold">
+                        <p>🧠 <b>Bernalar Kritis:</b> Melatih ketelitian berhitung dan logika dalam memecahkan setiap soal aljabar.</p>
+                        <p>🚀 <b>Mandiri:</b> Belajar dan menyelesaikan tantangan 10 level sesuai kecepatan masing-masing.</p>
+                        <p>✨ <b>Kreatif:</b> Menghubungkan konsep bentuk aljabar dengan masalah kehidupan sehari-hari.</p>
+                    </div>`
+            }
+        };
+
+        /* ==================== DATA MATERI ALJABAR LENGKAP ==================== */
+        const materiData = {
+            unsur: {
+                title: "1. UNSUR-UNSUR ALJABAR",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-semibold">Bentuk aljabar adalah ekspresi matematika yang memuat angka dan huruf. Contoh: <span class="bg-white px-2 py-0.5 rounded font-bold text-amber-900">5x + 3y - 7</span></p>
+                        <ul class="list-disc pl-5 space-y-1.5 font-semibold">
+                            <li><b>Variabel:</b> Huruf pengganti bilangan yang belum diketahui. Pada contoh: <b>x</b> dan <b>y</b>.</li>
+                            <li><b>Koefisien:</b> Angka di depan variabel. Koefisien <b>x</b> adalah <b>5</b>, koefisien <b>y</b> adalah <b>3</b>.</li>
+                            <li><b>Konstanta:</b> Angka tetap tanpa variabel. Pada contoh: <b>-7</b>.</li>
+                            <li><b>Suku:</b> Bagian bentuk aljabar yang dipisahkan oleh tanda + atau -. Ada 3 suku: <b>5x</b>, <b>3y</b>, dan <b>-7</b>.</li>
+                            <li><b>Suku Sejenis:</b> Suku dengan variabel dan pangkat yang sama, misalnya <b>4a</b> dan <b>-2a</b>.</li>
+                        </ul>
+                    </div>`
+            },
+            tambahkurang: {
+                title: "2. PENJUMLAHAN & PENGURANGAN",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-bold text-amber-900">Syarat utama: Hanya suku SEJENIS yang bisa dijumlahkan atau dikurangkan!</p>
+                        <div class="bg-amber-100 p-3 rounded-xl border-2 border-amber-700/40 font-semibold space-y-2">
+                            <p><b>Contoh 1 (Penjumlahan):</b><br>(3x + 5) + (2x - 2) = (3x + 2x) + (5 - 2) = <span class="text-green-700 font-bold">5x + 3</span></p>
+                            <p><b>Contoh 2 (Pengurangan):</b><br>(7a + 4b) - (3a + b) = (7a - 3a) + (4b - b) = <span class="text-green-700 font-bold">4a + 3b</span></p>
+                        </div>
+                    </div>`
+            },
+            perkalian: {
+                title: "3. PERKALIAN ALJABAR",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-semibold">Gunakan <b>Sifat Distributif</b> untuk mengalikan suku-suku aljabar:</p>
+                        <div class="bg-amber-100 p-3 rounded-xl border-2 border-amber-700/40 font-semibold space-y-2">
+                            <p><b>Satu suku × Dua suku:</b><br>a(b + c) = ab + ac<br>Contoh: 3(2x + 4) = <span class="text-green-700 font-bold">6x + 12</span></p>
+                            <p><b>Dua suku × Dua suku:</b><br>(x + 2)(x + 3) = x² + 3x + 2x + 6 = <span class="text-green-700 font-bold">x² + 5x + 6</span></p>
+                        </div>
+                    </div>`
+            },
+            pembagian: {
+                title: "4. PEMBAGIAN ALJABAR",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-semibold">Bagilah koefisien dengan koefisien, dan kurangkan pangkat variabel yang sama:</p>
+                        <div class="bg-amber-100 p-3 rounded-xl border-2 border-amber-700/40 font-semibold space-y-2">
+                            <p><b>Rumus:</b> xᵃ ÷ xᵇ = xᵃ⁻ᵇ</p>
+                            <p><b>Contoh 1:</b> 12x³ ÷ 4x = (12 ÷ 4)x³⁻¹ = <span class="text-green-700 font-bold">3x²</span></p>
+                            <p><b>Contoh 2:</b> (6a + 9) ÷ 3 = <span class="text-green-700 font-bold">2a + 3</span></p>
+                        </div>
+                    </div>`
+            },
+            pangkat: {
+                title: "5. PERPANGKATAN ALJABAR",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-semibold">Perpangkatan adalah perkalian berulang dari bentuk aljabar itu sendiri:</p>
+                        <div class="bg-amber-100 p-3 rounded-xl border-2 border-amber-700/40 font-semibold space-y-2">
+                            <p><b>(2x)²</b> = 2² × x² = <span class="text-green-700 font-bold">4x²</span></p>
+                            <p><b>(a + b)²</b> = a² + 2ab + b²</p>
+                            <p><b>(a - b)²</b> = a² - 2ab + b²</p>
+                            <p><b>Contoh:</b> (x + 3)² = x² + 6x + 9</p>
+                        </div>
+                    </div>`
+            },
+            faktor: {
+                title: "6. PEMFAKTORAN",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-semibold">Mengubah bentuk penjumlahan/pengurangan menjadi bentuk perkalian:</p>
+                        <div class="bg-amber-100 p-3 rounded-xl border-2 border-amber-700/40 font-semibold space-y-2">
+                            <p><b>FPB:</b> 4x + 8 = <span class="text-green-700 font-bold">4(x + 2)</span></p>
+                            <p><b>Selisih Kuadrat:</b> a² - b² = (a + b)(a - b)<br>Contoh: x² - 9 = <span class="text-green-700 font-bold">(x + 3)(x - 3)</span></p>
+                            <p><b>Kuadrat:</b> x² + 5x + 6 = <span class="text-green-700 font-bold">(x + 2)(x + 3)</span></p>
+                        </div>
+                    </div>`
+            },
+            pecahan: {
+                title: "7. PECAHAN & SPLSV",
+                html: `
+                    <div class="space-y-3 text-sm sm:text-base">
+                        <p class="font-semibold"><b>Pecahan Aljabar:</b> Samakan penyebut untuk menjumlah/mengurang.</p>
+                        <div class="bg-amber-100 p-3 rounded-xl border-2 border-amber-700/40 font-semibold space-y-2">
+                            <p>Contoh: (2/x) + (3/x) = <span class="text-green-700 font-bold">5/x</span></p>
+                            <p><b>SPLSV (Persamaan Linear Satu Variabel):</b><br>2x + 4 = 10 → 2x = 10 - 4 → 2x = 6 → <span class="text-green-700 font-bold">x = 3</span></p>
+                        </div>
+                    </div>`
+            }
+        };
+
+        /* ==================== DATA 10 LEVEL & KUIS ALJABAR ==================== */
+        const levels = [
+            {
+                level: 1, title: "Unsur Aljabar",
+                platforms: [
+                    { x: 0, y: 400, w: 320, h: 120 }, { x: 370, y: 340, w: 140, h: 32 },
+                    { x: 560, y: 290, w: 140, h: 32 }, { x: 750, y: 360, w: 280, h: 160 }
+                ],
+                stars: [{ x: 440, y: 295 }, { x: 630, y: 245 }, { x: 820, y: 315 }],
+                flag: { x: 940, y: 290 },
+                quiz: [
+                    { q: "Pada bentuk aljabar 5x + 3y - 7, manakah yang disebut konstanta?", opts: ["5", "3", "-7", "x"], ans: 2 },
+                    { q: "Koefisien dari variabel y pada bentuk 4x - 6y + 2 adalah...", opts: ["4", "6", "-6", "2"], ans: 2 }
+                ]
+            },
+            {
+                level: 2, title: "Suku Sejenis",
+                platforms: [
+                    { x: 0, y: 400, w: 280, h: 120 }, { x: 330, y: 330, w: 130, h: 32 },
+                    { x: 510, y: 260, w: 130, h: 32 }, { x: 690, y: 320, w: 130, h: 32 },
+                    { x: 860, y: 380, w: 260, h: 140 }
+                ],
+                stars: [{ x: 395, y: 285 }, { x: 575, y: 215 }, { x: 755, y: 275 }],
+                flag: { x: 1020, y: 310 },
+                quiz: [
+                    { q: "Pasangan suku yang sejenis di bawah ini adalah...", opts: ["3x dan 3y", "2x² dan 5x²", "4a dan 4a²", "7 dan 7x"], ans: 1 },
+                    { q: "Banyaknya suku pada bentuk aljabar 2x + 5y - 3z + 8 adalah...", opts: ["2", "3", "4", "5"], ans: 2 }
+                ]
+            },
+            {
+                level: 3, title: "Penjumlahan",
+                platforms: [
+                    { x: 0, y: 400, w: 260, h: 120 }, { x: 320, y: 340, w: 120, h: 32 },
+                    { x: 490, y: 280, w: 120, h: 32 }, { x: 660, y: 220, w: 120, h: 32 },
+                    { x: 840, y: 330, w: 300, h: 190 }
+                ],
+                stars: [{ x: 380, y: 295 }, { x: 550, y: 235 }, { x: 720, y: 175 }],
+                flag: { x: 1040, y: 260 },
+                quiz: [
+                    { q: "Hasil dari (3x + 5) + (2x - 2) adalah...", opts: ["5x + 3", "5x + 7", "x + 3", "6x + 3"], ans: 0 },
+                    { q: "Sederhanakan: 4a + 2b + 3a + 5b = ...", opts: ["7a + 7b", "6a + 8b", "14ab", "7a + 3b"], ans: 0 }
+                ]
+            },
+            {
+                level: 4, title: "Pengurangan",
+                platforms: [
+                    { x: 0, y: 400, w: 240, h: 120 }, { x: 300, y: 330, w: 110, h: 32 },
+                    { x: 470, y: 360, w: 110, h: 32 }, { x: 640, y: 290, w: 110, h: 32 },
+                    { x: 810, y: 230, w: 120, h: 32 }, { x: 970, y: 350, w: 260, h: 170 }
+                ],
+                stars: [{ x: 355, y: 285 }, { x: 525, y: 315 }, { x: 870, y: 185 }],
+                flag: { x: 1130, y: 280 },
+                quiz: [
+                    { q: "Hasil dari (7a + 4b) - (3a + b) adalah...", opts: ["4a + 3b", "4a + 5b", "10a + 5b", "4a - 3b"], ans: 0 },
+                    { q: "Kurangkan (2x - 3) dari (6x + 5)!", opts: ["4x + 8", "4x + 2", "8x + 2", "4x - 8"], ans: 0 }
+                ]
+            },
+            {
+                level: 5, title: "Perkalian",
+                platforms: [
+                    { x: 0, y: 400, w: 230, h: 120 }, { x: 290, y: 320, w: 110, h: 32 },
+                    { x: 460, y: 250, w: 110, h: 32 }, { x: 640, y: 250, w: 110, h: 32 },
+                    { x: 820, y: 320, w: 110, h: 32 }, { x: 990, y: 370, w: 260, h: 150 }
+                ],
+                stars: [{ x: 345, y: 275 }, { x: 515, y: 205 }, { x: 695, y: 205 }],
+                flag: { x: 1150, y: 300 },
+                quiz: [
+                    { q: "Hasil dari 3(2x + 4) adalah...", opts: ["6x + 4", "5x + 7", "6x + 12", "6x + 7"], ans: 2 },
+                    { q: "Hasil dari (x + 2)(x + 3) adalah...", opts: ["x² + 5x + 6", "x² + 6x + 5", "x² + 5x + 5", "2x + 5"], ans: 0 }
+                ]
+            },
+            {
+                level: 6, title: "Pembagian",
+                platforms: [
+                    { x: 0, y: 400, w: 220, h: 120 }, { x: 290, y: 340, w: 100, h: 32 },
+                    { x: 460, y: 270, w: 100, h: 32 }, { x: 630, y: 330, w: 100, h: 32 },
+                    { x: 800, y: 260, w: 100, h: 32 }, { x: 970, y: 360, w: 260, h: 160 }
+                ],
+                stars: [{ x: 340, y: 295 }, { x: 510, y: 225 }, { x: 850, y: 215 }],
+                flag: { x: 1130, y: 290 },
+                quiz: [
+                    { q: "Hasil dari 12x³ ÷ 4x adalah...", opts: ["3x²", "3x³", "8x²", "3x⁴"], ans: 0 },
+                    { q: "Sederhanakan: (6a + 9) ÷ 3 = ...", opts: ["2a + 9", "2a + 3", "3a + 3", "6a + 3"], ans: 1 }
+                ]
+            },
+            {
+                level: 7, title: "Perpangkatan",
+                platforms: [
+                    { x: 0, y: 400, w: 220, h: 120 }, { x: 280, y: 320, w: 95, h: 32 },
+                    { x: 440, y: 240, w: 95, h: 32 }, { x: 600, y: 190, w: 95, h: 32 },
+                    { x: 770, y: 270, w: 95, h: 32 }, { x: 940, y: 350, w: 280, h: 170 }
+                ],
+                stars: [{ x: 485, y: 195 }, { x: 645, y: 145 }, { x: 815, y: 225 }],
+                flag: { x: 1120, y: 280 },
+                quiz: [
+                    { q: "Hasil dari (2x)² adalah...", opts: ["2x²", "4x", "4x²", "4x³"], ans: 2 },
+                    { q: "Hasil dari (x + 3)² adalah...", opts: ["x² + 9", "x² + 6x + 9", "x² + 3x + 9", "2x + 6"], ans: 1 }
+                ]
+            },
+            {
+                level: 8, title: "Pemfaktoran",
+                platforms: [
+                    { x: 0, y: 400, w: 220, h: 120 }, { x: 290, y: 350, w: 90, h: 32 },
+                    { x: 460, y: 290, w: 90, h: 32 }, { x: 630, y: 230, w: 90, h: 32 },
+                    { x: 810, y: 290, w: 90, h: 32 }, { x: 980, y: 360, w: 260, h: 160 }
+                ],
+                stars: [{ x: 335, y: 305 }, { x: 675, y: 185 }, { x: 855, y: 245 }],
+                flag: { x: 1140, y: 290 },
+                quiz: [
+                    { q: "Bentuk faktor dari 4x + 8 adalah...", opts: ["4(x + 2)", "4(x + 8)", "2(x + 4)", "x(4 + 8)"], ans: 0 },
+                    { q: "Faktor dari x² - 9 adalah...", opts: ["(x - 3)(x - 3)", "(x + 3)(x - 3)", "(x + 9)(x - 1)", "(x + 3)²"], ans: 1 }
+                ]
+            },
+            {
+                level: 9, title: "Pecahan & SPLSV",
+                platforms: [
+                    { x: 0, y: 400, w: 200, h: 120 }, { x: 270, y: 320, w: 90, h: 32 },
+                    { x: 430, y: 250, w: 90, h: 32 }, { x: 600, y: 310, w: 90, h: 32 },
+                    { x: 770, y: 240, w: 90, h: 32 }, { x: 940, y: 340, w: 280, h: 180 }
+                ],
+                stars: [{ x: 315, y: 275 }, { x: 475, y: 205 }, { x: 815, y: 195 }],
+                flag: { x: 1120, y: 270 },
+                quiz: [
+                    { q: "Hasil dari (2/x) + (3/x) adalah...", opts: ["5/x²", "5/2x", "5/x", "6/x"], ans: 2 },
+                    { q: "Jika 2x + 4 = 10, maka nilai x adalah...", opts: ["2", "3", "4", "7"], ans: 1 }
+                ]
+            },
+            {
+                level: 10, title: "Master Aljabar",
+                platforms: [
+                    { x: 0, y: 400, w: 200, h: 120 }, { x: 260, y: 330, w: 85, h: 32 },
+                    { x: 410, y: 260, w: 85, h: 32 }, { x: 560, y: 190, w: 85, h: 32 },
+                    { x: 720, y: 250, w: 85, h: 32 }, { x: 880, y: 310, w: 85, h: 32 },
+                    { x: 1030, y: 360, w: 280, h: 160 }
+                ],
+                stars: [{ x: 300, y: 285 }, { x: 600, y: 145 }, { x: 920, y: 265 }],
+                flag: { x: 1200, y: 290 },
+                quiz: [
+                    { q: "Jika x = 3 dan y = 2, maka nilai 2x² + 3y adalah...", opts: ["24", "18", "12", "20"], ans: 0 },
+                    { q: "Umur Budi 4 tahun lebih tua dari Ani. Jika jumlah umur mereka 20 tahun, umur Ani adalah...", opts: ["6 tahun", "8 tahun", "10 tahun", "12 tahun"], ans: 1 }
+                ]
+            }
+        ];
+
+        /* ==================== AUDIO (TONE.JS) ALA PLAY STORE / MINECRAFT ==================== */
+        let soundOn = true;
+        let bgmStarted = false;
+        let sfxSynth = null;
+        let bgmSynth = null;
+        let bassSynth = null;
+        let bgmLoop = null;
+
+        function initAudioEngine() {
+            if (typeof Tone === 'undefined') return;
+            if (Tone.context.state !== 'running') {
+                Tone.start().catch(() => {});
+            }
+            if (!sfxSynth) {
+                sfxSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                sfxSynth.volume.value = -4;
+            }
+            if (!bgmSynth) {
+                // Suara lembut ala marimba/kalimba Minecraft
+                bgmSynth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.02, decay: 0.35, sustain: 0.05, release: 0.6 }
+                }).toDestination();
+                bgmSynth.volume.value = -14;
+            }
+            if (!bassSynth) {
+                bassSynth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.05, decay: 0.4, sustain: 0.1, release: 0.8 }
+                }).toDestination();
+                bassSynth.volume.value = -18;
+            }
+            if (!bgmStarted && soundOn) {
+                startBGM();
+            }
+        }
+
+        function startBGM() {
+            if (bgmStarted || !bgmSynth || !bassSynth) return;
+            bgmStarted = true;
+            const melody = [
+                'C5', null, 'E5', 'G5', null, 'A5', 'G5', null,
+                'F5', null, 'D5', 'E5', null, 'C5', null, null,
+                'G5', null, 'E5', 'C5', null, 'D5', 'E5', null,
+                'F5', 'E5', 'D5', null, 'C5', null, null, null
+            ];
+            const bass = [
+                'C3', null, null, null, 'G2', null, null, null,
+                'F2', null, null, null, 'C3', null, null, null,
+                'A2', null, null, null, 'F2', null, null, null,
+                'G2', null, null, null, 'C3', null, null, null
+            ];
+            let step = 0;
+            Tone.Transport.bpm.value = 112;
+            bgmLoop = new Tone.Loop(time => {
+                if (!soundOn) return;
+                const note = melody[step % melody.length];
+                const bNote = bass[step % bass.length];
+                if (note) bgmSynth.triggerAttackRelease(note, '8n', time);
+                if (bNote) bassSynth.triggerAttackRelease(bNote, '2n', time);
+                step++;
+            }, '8n').start(0);
+            Tone.Transport.start();
+        }
+
+        function playSfx(type) {
+            if (!soundOn) return;
+            try {
+                initAudioEngine();
+                const now = Tone.now();
+                if (type === 'click') {
+                    sfxSynth.triggerAttackRelease('G5', '0.04', now);
+                } else if (type === 'jump') {
+                    sfxSynth.triggerAttackRelease('C5', '0.06', now);
+                    sfxSynth.triggerAttackRelease('G5', '0.06', now + 0.04);
+                } else if (type === 'star') {
+                    sfxSynth.triggerAttackRelease('E5', '0.07', now);
+                    sfxSynth.triggerAttackRelease('B5', '0.12', now + 0.06);
+                } else if (type === 'correct') {
+                    sfxSynth.triggerAttackRelease('C5', '0.09', now);
+                    sfxSynth.triggerAttackRelease('E5', '0.09', now + 0.08);
+                    sfxSynth.triggerAttackRelease('G5', '0.18', now + 0.16);
+                } else if (type === 'wrong') {
+                    sfxSynth.triggerAttackRelease('C3', '0.12', now);
+                    sfxSynth.triggerAttackRelease('A2', '0.22', now + 0.1);
+                } else if (type === 'win') {
+                    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+                        sfxSynth.triggerAttackRelease(n, i === 3 ? '0.35' : '0.1', now + i * 0.11);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+            soundOn = !soundOn;
+            document.getElementById('sound-icon').textContent = soundOn ? '🔊' : '🔇';
+            if (soundOn) {
+                initAudioEngine();
+                if (bgmStarted && Tone.Transport.state !== 'started') Tone.Transport.start();
+                playSfx('click');
+            } else if (typeof Tone !== 'undefined' && Tone.Transport.state === 'started') {
+                Tone.Transport.pause();
+            }
+        });
+
+        // Aktifkan audio otomatis saat interaksi pertama pengguna & bunyi klik tombol
+        document.addEventListener('pointerdown', e => {
+            if (!bgmStarted && soundOn) initAudioEngine();
+            if (e.target.closest('button') && !e.target.closest('#btn-sound-toggle')) {
+                playSfx('click');
+            }
+        }, { passive: true });
+
+        /* ==================== NAVIGASI LAYAR ==================== */
+        let unlockedLevel = parseInt(localStorage.getItem('alja_unlocked') || '1', 10);
+        let totalScore = parseInt(localStorage.getItem('alja_score') || '0', 10);
+
+        function showScreen(id) {
+            document.querySelectorAll('[id^="screen-"]').forEach(el => el.classList.add('hidden-screen'));
+            document.getElementById(id).classList.remove('hidden-screen');
+            document.getElementById('scenic-bg').classList.toggle('hidden-screen', id === 'screen-game');
+            if (id === 'screen-level-select') renderLevelGrid();
+            if (id === 'screen-pendahuluan') setPendahuluanTab('cp');
+            if (id === 'screen-materi') setMateriTab('unsur');
+        }
+
+        function setPendahuluanTab(key, btn) {
+            const d = pendahuluanData[key];
+            document.getElementById('pendahuluan-header').textContent = d.title;
+            document.getElementById('pendahuluan-content').innerHTML = d.html;
+            if (btn) {
+                btn.parentElement.querySelectorAll('.side-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        }
+
+        function setMateriTab(key, btn) {
+            const d = materiData[key];
+            document.getElementById('materi-header').textContent = d.title;
+            document.getElementById('materi-content').innerHTML = d.html;
+            if (btn) {
+                btn.parentElement.querySelectorAll('.side-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        }
+
+        function renderLevelGrid() {
+            const grid = document.getElementById('level-grid');
+            grid.innerHTML = '';
+            levels.forEach(lvl => {
+                const locked = lvl.level > unlockedLevel;
+                const btn = document.createElement('button');
+                btn.className = locked
+                    ? 'game-btn opacity-60 cursor-not-allowed p-3 flex flex-col items-center justify-center'
+                    : 'game-btn game-btn-green p-3 flex flex-col items-center justify-center';
+                btn.innerHTML = `
+                    <span class="text-xl font-bold">${locked ? '🔒' : '⭐'} ${lvl.level}</span>
+                    <span class="text-[11px] leading-tight mt-0.5">${lvl.title}</span>
+                `;
+                if (!locked) btn.onclick = () => startLevel(lvl.level);
+                grid.appendChild(btn);
+            });
+        }
+
+        /* ==================== ENGINE GAME PLATFORMER 2D ==================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let animId = null;
+        let currentLevelIdx = 0;
+        let gamePaused = false;
+        let hearts = 3;
+        let levelScore = 0;
+        let cameraX = 0;
+        let starsCollected = [];
+        let flagReached = false;
+
+        const player = { x: 60, y: 300, w: 36, h: 48, vx: 0, vy: 0, onGround: false, facing: 1 };
+        const keys = { left: false, right: false, jump: false };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Input Keyboard
+        window.addEventListener('keydown', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') {
+                keys.jump = true;
+                e.preventDefault();
+            }
+        });
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') keys.jump = false;
+        });
+
+        // Input Sentuh
+        function bindTouchBtn(id, keyName) {
+            const el = document.getElementById(id);
+            const start = e => { e.preventDefault(); keys[keyName] = true; el.classList.add('pressed'); };
+            const end = e => { e.preventDefault(); keys[keyName] = false; el.classList.remove('pressed'); };
+            el.addEventListener('touchstart', start, { passive: false });
+            el.addEventListener('touchend', end, { passive: false });
+            el.addEventListener('mousedown', start);
+            el.addEventListener('mouseup', end);
+            el.addEventListener('mouseleave', end);
+        }
+        bindTouchBtn('btn-left', 'left');
+        bindTouchBtn('btn-right', 'right');
+        bindTouchBtn('btn-jump', 'jump');
+
+        function startLevel(num) {
+            currentLevelIdx = num - 1;
+            const lvl = levels[currentLevelIdx];
+            hearts = 3;
+            levelScore = 0;
+            flagReached = false;
+            gamePaused = false;
+            starsCollected = lvl.stars.map(() => false);
+            resetPlayerPos();
+            updateHUD();
+            showScreen('screen-game');
+            resizeCanvas();
+            if (animId) cancelAnimationFrame(animId);
+            gameLoop();
+        }
+
+        function resetPlayerPos() {
+            player.x = 60;
+            player.y = 260;
+            player.vx = 0;
+            player.vy = 0;
+            player.onGround = false;
+            cameraX = 0;
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, hearts)) + '🖤'.repeat(Math.max(0, 3 - hearts));
+            document.getElementById('hud-level').textContent = `LVL ${levels[currentLevelIdx].level}`;
+            document.getElementById('hud-score').textContent = `⭐ ${totalScore + levelScore}`;
+        }
+
+        function gameLoop() {
+            if (!document.getElementById('screen-game').classList.contains('hidden-screen')) {
+                if (!gamePaused) updatePhysics();
+                drawGame();
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function updatePhysics() {
+            const lvl = levels[currentLevelIdx];
+            const speed = 5.2;
+            const gravity = 0.65;
+            const jumpForce = -13.5;
+
+            if (keys.left) { player.vx = -speed; player.facing = -1; }
+            else if (keys.right) { player.vx = speed; player.facing = 1; }
+            else player.vx *= 0.8;
+
+            if (keys.jump && player.onGround) {
+                player.vy = jumpForce;
+                player.onGround = false;
+                playSfx('jump');
+            }
+
+            player.vy += gravity;
+            player.x += player.vx;
+            if (player.x < 0) player.x = 0;
+
+            player.y += player.vy;
+            player.onGround = false;
+
+            // Offset vertikal agar platform selalu proporsional di layar HP/Desktop
+            const offsetY = Math.max(0, canvas.height - 540);
+
+            for (const p of lvl.platforms) {
+                const py = p.y + offsetY;
+                if (player.x + player.w > p.x && player.x < p.x + p.w) {
+                    if (player.vy >= 0 && player.y + player.h >= py && player.y + player.h - player.vy <= py + 18) {
+                        player.y = py - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+                    }
+                }
+            }
+
+            // Ambil Bintang
+            lvl.stars.forEach((s, i) => {
+                if (!starsCollected[i]) {
+                    const sy = s.y + offsetY;
+                    const dx = (player.x + player.w / 2) - s.x;
+                    const dy = (player.y + player.h / 2) - sy;
+                    if (Math.hypot(dx, dy) < 32) {
+                        starsCollected[i] = true;
+                        levelScore += 10;
+                        playSfx('star');
+                        updateHUD();
+                    }
+                }
+            });
+
+            // Cek Bendera Kuis
+            const fx = lvl.flag.x;
+            const fy = lvl.flag.y + offsetY;
+            if (!flagReached && player.x + player.w > fx - 10 && player.x < fx + 40 && player.y + player.h > fy - 10 && player.y < fy + 80) {
+                flagReached = true;
+                gamePaused = true;
+                openQuizModal();
+            }
+
+            // Jatuh ke jurang
+            if (player.y > canvas.height + 80) {
+                hearts--;
+                playSfx('wrong');
+                updateHUD();
+                if (hearts <= 0) {
+                    gamePaused = true;
+                    showGameOver();
+                } else {
+                    resetPlayerPos();
+                }
+            }
+
+            // Kamera mengikuti pemain
+            const targetCam = Math.max(0, player.x - canvas.width * 0.35);
+            cameraX += (targetCam - cameraX) * 0.12;
+        }
+
+        function drawGame() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const offsetY = Math.max(0, h - 540);
+            const lvl = levels[currentLevelIdx];
+
+            // Langit biru gradien
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#4fc3f7');
+            sky.addColorStop(0.6, '#8ee1fc');
+            sky.addColorStop(1, '#d4f5ff');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+
+            // Awan parallax
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            for (let i = 0; i < 6; i++) {
+                const cx = ((i * 260 - cameraX * 0.2) % (w + 300) + (w + 300)) % (w + 300) - 100;
+                const cy = 60 + (i % 3) * 45;
+                ctx.beginPath(); ctx.ellipse(cx, cy, 55, 22, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(cx + 30, cy - 10, 35, 20, 0, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Pegunungan parallax
+            ctx.fillStyle = '#9bb8d3';
+            for (let i = 0; i < 6; i++) {
+                const mx = ((i * 340 - cameraX * 0.35) % (w + 680) + (w + 680)) % (w + 680) - 200;
+                ctx.beginPath();
+                ctx.moveTo(mx, h);
+                ctx.lineTo(mx + 180, h - 260);
+                ctx.lineTo(mx + 360, h);
+                ctx.fill();
+            }
+
+            ctx.save();
+            ctx.translate(-cameraX, 0);
+
+            // Gambar Platform (tanah cokelat + rumput hijau)
+            for (const p of lvl.platforms) {
+                const py = p.y + offsetY;
+                ctx.fillStyle = '#8a5a32';
+                ctx.fillRect(p.x, py + 12, p.w, p.h);
+                ctx.fillStyle = '#5ec439';
+                ctx.fillRect(p.x, py, p.w, 16);
+                ctx.fillStyle = '#4aa02a';
+                ctx.fillRect(p.x, py + 14, p.w, 4);
+                ctx.strokeStyle = '#4d2c0d';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(p.x, py, p.w, p.h + 12);
+            }
+
+            // Gambar Bintang
+            lvl.stars.forEach((s, i) => {
+                if (!starsCollected[i]) {
+                    const sy = s.y + offsetY + Math.sin(Date.now() * 0.005 + i) * 5;
+                    ctx.font = '28px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('⭐', s.x, sy);
+                }
+            });
+
+            // Gambar Bendera Kuis
+            const fx = lvl.flag.x;
+            const fy = lvl.flag.y + offsetY;
+            ctx.fillStyle = '#4d2c0d';
+            ctx.fillRect(fx, fy, 8, 70);
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.moveTo(fx + 8, fy);
+            ctx.lineTo(fx + 52, fy + 16);
+            ctx.lineTo(fx + 8, fy + 32);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 12px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.fillText('KUIS', fx + 24, fy + 20);
+
+            // Gambar Karakter Pemain
+            const px = player.x;
+            const py = player.y;
+            ctx.save();
+            if (player.facing === -1) {
+                ctx.translate(px + player.w, py);
+                ctx.scale(-1, 1);
+            } else {
+                ctx.translate(px, py);
+            }
+            // Tas
+            ctx.fillStyle = '#e67e22';
+            ctx.fillRect(-5, 22, 10, 18);
+            // Badan
+            ctx.fillStyle = '#2a9df4';
+            ctx.beginPath(); ctx.roundRect(4, 20, 28, 22, 6); ctx.fill();
+            // Kepala
+            ctx.fillStyle = '#ffd1a4';
+            ctx.beginPath(); ctx.arc(18, 13, 13, 0, Math.PI * 2); ctx.fill();
+            // Rambut
+            ctx.fillStyle = '#3b2314';
+            ctx.beginPath(); ctx.arc(17, 9, 13, Math.PI, 0); ctx.fill();
+            // Mata
+            ctx.fillStyle = '#2b1b12';
+            ctx.beginPath(); ctx.arc(23, 13, 2.2, 0, Math.PI * 2); ctx.fill();
+            // Kaki
+            ctx.fillStyle = '#4a3121';
+            const legSwing = Math.abs(player.vx) > 0.5 && player.onGround ? Math.sin(Date.now() * 0.02) * 5 : 0;
+            ctx.fillRect(8 + legSwing, 40, 8, 9);
+            ctx.fillRect(20 - legSwing, 40, 8, 9);
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        /* ==================== LOGIKA KUIS INTERAKTIF ==================== */
+        let currentQuizIdx = 0;
+        let quizBusy = false;
+
+        function openQuizModal() {
+            currentQuizIdx = 0;
+            quizBusy = false;
+            document.getElementById('modal-quiz').classList.remove('hidden-screen');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const lvl = levels[currentLevelIdx];
+            const item = lvl.quiz[currentQuizIdx];
+            document.getElementById('quiz-level-badge').textContent = `KUIS LEVEL ${lvl.level} — ${lvl.title.toUpperCase()}`;
+            document.getElementById('quiz-progress').textContent = `Soal ${currentQuizIdx + 1} / ${lvl.quiz.length}`;
+            document.getElementById('quiz-question').textContent = item.q;
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+
+            const optWrap = document.getElementById('quiz-options');
+            optWrap.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            item.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'game-btn px-4 py-3 text-base sm:text-lg text-left flex items-center gap-2';
+                btn.innerHTML = `<span class="bg-amber-900 text-amber-100 rounded-lg px-2 py-0.5 text-sm">${letters[i]}</span> <span>${opt}</span>`;
+                btn.onclick = () => checkAnswer(i, btn);
+                optWrap.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            if (quizBusy) return;
+            quizBusy = true;
+            const lvl = levels[currentLevelIdx];
+            const item = lvl.quiz[currentQuizIdx];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            if (idx === item.ans) {
+                playSfx('correct');
+                levelScore += 50;
+                updateHUD();
+                fb.className = 'mt-4 p-3 rounded-xl text-center font-bold bg-green-200 border-2 border-green-700 text-green-900';
+                fb.textContent = '🎉 Benar sekali! (+50 Poin)';
+                setTimeout(() => {
+                    currentQuizIdx++;
+                    quizBusy = false;
+                    if (currentQuizIdx < lvl.quiz.length) {
+                        renderQuizQuestion();
+                    } else {
+                        document.getElementById('modal-quiz').classList.add('hidden-screen');
+                        showLevelWin();
+                    }
+                }, 900);
+            } else {
+                playSfx('wrong');
+                hearts--;
+                updateHUD();
+                fb.className = 'mt-4 p-3 rounded-xl text-center font-bold bg-red-200 border-2 border-red-700 text-red-900';
+                fb.textContent = '❌ Kurang tepat! Coba lagi ya (-1 Nyawa)';
+                setTimeout(() => {
+                    quizBusy = false;
+                    if (hearts <= 0) {
+                        document.getElementById('modal-quiz').classList.add('hidden-screen');
+                        showGameOver();
+                    } else {
+                        fb.classList.add('hidden');
+                    }
+                }, 1000);
+            }
+        }
+
+        /* ==================== MODAL MENANG / KALAH / PAUSE ==================== */
+        function showMessageModal(title, icon, body, buttons) {
+            document.getElementById('msg-title').textContent = title;
+            document.getElementById('msg-icon').textContent = icon;
+            document.getElementById('msg-body').textContent = body;
+            const act = document.getElementById('msg-actions');
+            act.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = b.cls;
+                btn.textContent = b.text;
+                btn.onclick = () => {
+                    document.getElementById('modal-message').classList.add('hidden-screen');
+                    b.onClick();
+                };
+                act.appendChild(btn);
+            });
+            document.getElementById('modal-message').classList.remove('hidden-screen');
+        }
+
+        function showLevelWin() {
+            playSfx('win');
+            totalScore += levelScore;
+            localStorage.setItem('alja_score', String(totalScore));
+            const nextLvl = levels[currentLevelIdx].level + 1;
+            if (nextLvl > unlockedLevel && nextLvl <= levels.length) {
+                unlockedLevel = nextLvl;
+                localStorage.setItem('alja_unlocked', String(unlockedLevel));
+            }
+            const isFinal = currentLevelIdx === levels.length - 1;
+            showMessageModal(
+                isFinal ? 'JUARA ALJABAR!' : `LEVEL ${levels[currentLevelIdx].level} SELESAI!`,
+                isFinal ? '👑' : '🏆',
+                isFinal
+                    ? `Selamat! Kamu menamatkan semua 10 level dengan total skor ${totalScore}!`
+                    : `Hebat! Skor level ini +${levelScore}. Siap lanjut ke Level ${nextLvl}?`,
+                isFinal
+                    ? [{ text: 'PILIH LEVEL', cls: 'game-btn px-6 py-2', onClick: () => showScreen('screen-level-select') }]
+                    : [
+                        { text: 'PILIH LEVEL', cls: 'game-btn px-5 py-2', onClick: () => showScreen('screen-level-select') },
+                        { text: 'LEVEL BERIKUTNYA ▶', cls: 'game-btn game-btn-green px-6 py-2', onClick: () => startLevel(nextLvl) }
+                    ]
+            );
+        }
+
+        function showGameOver() {
+            showMessageModal(
+                'YAH, NYAWA HABIS!',
+                '💔',
+                'Jangan menyerah! Pelajari materinya sebentar lalu coba lagi level ini.',
+                [
+                    { text: 'ULANGI LEVEL', cls: 'game-btn game-btn-green px-6 py-2', onClick: () => startLevel(levels[currentLevelIdx].level) },
+                    { text: 'PILIH LEVEL', cls: 'game-btn px-5 py-2', onClick: () => showScreen('screen-level-select') }
+                ]
+            );
+        }
+
+        function togglePauseMenu() {
+            gamePaused = true;
+            showMessageModal(
+                'PERMAINAN DIJEDA',
+                '⏸',
+                'Ingin melanjutkan petualangan atau kembali ke menu?',
+                [
+                    { text: 'LANJUTKAN', cls: 'game-btn game-btn-green px-6 py-2', onClick: () => { gamePaused = false; } },
+                    { text: 'ULANGI', cls: 'game-btn px-5 py-2', onClick: () => startLevel(levels[currentLevelIdx].level) },
+                    { text: 'MENU', cls: 'game-btn game-btn-red px-5 py-2', onClick: () => showScreen('screen-menu') }
+                ]
+            );
+        }
+
+        function quitToLevels() {
+            gamePaused = true;
+            showScreen('screen-level-select');
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            resizeCanvas();
+            showScreen('screen-menu');
+        };
+    </script>
+</body>
+</html>
